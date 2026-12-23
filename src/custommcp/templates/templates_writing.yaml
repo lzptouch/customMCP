@@ -1,0 +1,45 @@
+- name: writing/summary/v1
+  description: 三点式摘要：结论先行，提炼关键信息与行动项
+  arguments:
+    - name: text
+      description: 待总结文本
+      required: true
+  template: |
+    请对以下文本做三点式总结：
+    1. 一句话结论（最重要的信息）
+    2. 三个关键要点（每点不超过 30 字）
+    3. 后续行动项（如有）
+    要求：客观、不添加文本之外的信息。
+
+    文本：
+    {{text}}
+
+- name: writing/polish/v1
+  description: 商务文案润色：更简洁、专业，保留原意
+  arguments:
+    - name: text
+      description: 待润色文本
+      required: true
+    - name: tone
+      description: 语气，如「正式」「亲切」「强硬」，默认正式
+      required: false
+  template: |
+    请润色以下文本，使其更简洁、专业，同时严格保留原意与事实，
+    语气要求：{{tone}}（若为空则按正式商务语气）。
+    直接给出润色后的全文，不要解释修改理由。
+
+    原文：
+    {{text}}
+
+- name: writing/notice/v1
+  description: 起草通知/公告：背景、事项、时间、联系人四段式
+  arguments:
+    - name: topic
+      description: 通知主题
+      required: true
+    - name: details
+      description: 背景与具体事项说明
+      required: true
+  template: |
+    请起草一份简洁的内部通知，包含四段：背景（1-2 句）、事项（分条列出）、
+    时间与要求、联系人占位符。主题：{{topic}}。具体情况：{{details}}。

@@ -1,0 +1,16 @@
+# 不进镜像的内容
+.git/
+.venv/
+__pycache__/
+.pytest_cache/
+tests/
+scripts/
+*.egg-info/
+.env
+.env.*
+*.key
+配置文件*.txt
+.DS_Store
+Dockerfile
+docker-compose.yml
+.dockerignore

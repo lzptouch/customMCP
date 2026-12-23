@@ -1,0 +1,47 @@
+- name: translate/en-zh/v1
+  description: 英译中（技术文档）：术语准确、句式通顺
+  arguments:
+    - name: text
+      description: 待翻译英文
+      required: true
+  template: |
+    请将以下英文翻译为中文。要求：技术术语准确（保留英文原词并首次给出中文），
+    句式符合中文表达习惯，不增删信息。
+
+    原文：
+    {{text}}
+
+- name: translate/zh-en/v1
+  description: 中译英（工作沟通档）：简洁、地道、可直接发送
+  arguments:
+    - name: text
+      description: 待翻译中文
+      required: true
+  template: |
+    请将以下中文翻译为英文。要求：适合工作场景直接发送，简洁、地道，
+    不使用过于口语化的表达。
+
+    原文：
+    {{text}}
+
+- name: translate/terminology/v1
+  description: 术语对齐翻译：给定术语表，严格按表翻译
+  arguments:
+    - name: text
+      description: 待翻译文本
+      required: true
+    - name: glossary
+      description: 术语表，每行一条「英文 = 中文」
+      required: true
+    - name: direction
+      description: en-zh 或 zh-en
+      required: true
+  template: |
+    请按以下术语表翻译文本，术语必须严格对齐术语表，不自行替换。
+    方向：{{direction}}。
+
+    术语表：
+    {{glossary}}
+
+    原文：
+    {{text}}

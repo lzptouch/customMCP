@@ -1,0 +1,30 @@
+[project]
+name = "custommcp"
+version = "0.1.0"
+description = "CustomMCP：面向多 agent 复用的通用工具函数与多场景提示词 MCP 服务器"
+requires-python = ">=3.13"
+dependencies = [
+    "jsonschema>=4.26.0",
+    "mcp>=2.4.1",
+    "pyyaml>=6.0.5",
+]
+
+[project.scripts]
+custommcp = "custommcp.server:main"
+
+[tool.uv]
+package = true
+
+[[tool.uv.index]]
+url = "https://pypi.tuna.tsinghua.edu.cn/simple"
+default = true
+
+[build-system]
+requires = ["uv_build>=0.13.1,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "openai>=3.76.1",
+    "pytest>=9.2.0",
+]

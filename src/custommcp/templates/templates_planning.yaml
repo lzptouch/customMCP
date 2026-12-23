@@ -1,0 +1,71 @@
+- name: planning/wbs/v1
+  description: 任务拆解（WBS）：把目标拆为可执行子任务，含依赖与验收标准
+  arguments:
+    - name: goal
+      description: 要达成的目标
+      required: true
+    - name: constraints
+      description: 约束条件（时间/资源/技术栈），可为空
+      required: false
+  template: |
+    请把以下目标拆解为 WBS 工作分解结构。要求：
+    1. 三级以内，叶子任务可在一个工作日内完成；
+    2. 标注任务间依赖（前置任务编号）；
+    3. 每个叶子任务给出一句可验证的完成标准（验收口径）；
+    4. 给出关键路径与总工作量粗估（人日）。
+    约束条件：{{constraints}}
+
+    目标：{{goal}}
+
+- name: planning/meeting-notes/v1
+  description: 会议纪要提炼：决议、行动项（负责人+期限）、遗留问题三段式
+  arguments:
+    - name: transcript
+      description: 会议记录或速记文本
+      required: true
+  template: |
+    请把以下会议内容提炼为标准纪要：
+    ## 决议（分条，每条一句话）
+    ## 行动项（表格：事项 / 负责人 / 期限，未明确的标「待确认」）
+    ## 遗留问题（只列未闭环的争议与待议事项）
+    要求：不添加原文没有的信息；行动项必须可以从原文推导。
+
+    会议内容：
+    {{transcript}}
+
+- name: planning/research-outline/v1
+  description: 调研报告框架：背景、现状、方案对比、建议、风险五段式
+  arguments:
+    - name: topic
+      description: 调研主题
+      required: true
+    - name: context
+      description: 已知背景与候选方案，可为空
+      required: false
+  template: |
+    请为主题「{{topic}}」起草调研报告框架（不写正文，只给结构与每节要点提示）：
+    1. 背景与问题定义（为什么现在调研）
+    2. 现状梳理（已知事实，区分「事实/假设/未知」三档标注）
+    3. 候选方案对比（维度：成本、成熟度、迁移风险、长期维护）
+    4. 建议与决策依据
+    5. 风险与回退方案
+    已知背景：{{context}}
+
+- name: planning/adr/v1
+  description: 架构决策记录（ADR）：背景、决策、后果、备选方案
+  arguments:
+    - name: decision
+      description: 要做的技术决策
+      required: true
+    - name: options
+      description: 候选方案及各自优劣，可为空
+      required: false
+  template: |
+    请为以下决策生成一份 ADR（Architecture Decision Record）草稿：
+    ## 状态（提议/已通过/已废弃）
+    ## 背景（技术驱动力与约束）
+    ## 决策（一句话）
+    ## 后果（正面/负面/需跟进项）
+    ## 备选方案（每个：简述 + 不选它的原因）
+    决策主题：{{decision}}
+    候选方案：{{options}}

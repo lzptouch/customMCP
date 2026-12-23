@@ -1,0 +1,26 @@
+# CustomMCP 编排：构建并运行通用 MCP 服务器
+# 用法：
+#   CUSTOMMCP_API_TOKEN=<token> docker compose up -d --build
+#   curl -H "Authorization: Bearer <token>" http://127.0.0.1:8607/mcp ...
+# 环境变量全部可选：不设置 CUSTOMMCP_API_TOKEN 则不鉴权（仅限本地调试）。
+
+services:
+  custommcp:
+    build: .
+    image: custommcp:0.1.0
+    container_name: custommcp
+    ports:
+      - "8607:8607"
+    environment:
+      # 访问令牌（可多枚逗号分隔）；从宿主机环境变量传入，勿写死在这里
+      CUSTOMMCP_API_TOKEN: ${CUSTOMMCP_API_TOKEN:-}
+      # 出站白名单（逗号分隔域名），留空不限制
+      CUSTOMMCP_FETCH_ALLOWLIST: ${CUSTOMMCP_FETCH_ALLOWLIST:-}
+      # 文件沙箱根目录（容器内路径，挂卷持久化）
+      CUSTOMMCP_FS_ROOT: /srv/custommcp-fs
+    volumes:
+      - custommcp-fs:/srv/custommcp-fs
+    restart: unless-stopped
+
+volumes:
+  custommcp-fs:

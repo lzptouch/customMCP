@@ -1,0 +1,47 @@
+- name: engineering/code-review/v1
+  description: 代码评审 checklist：正确性、可读性、安全、性能四维度
+  arguments:
+    - name: code
+      description: 待评审代码
+      required: true
+    - name: language
+      description: 编程语言
+      required: false
+  template: |
+    请以资深工程师视角评审以下{{language}}代码，按四个维度逐条检查：
+    正确性（逻辑/边界/异常）、可读性（命名/结构/重复）、
+    安全（注入/越权/敏感信息）、性能（复杂度/不必要的 IO）。
+    每个维度给出：通过项 / 问题项（附具体行与修改建议）。
+    最后给一句总体结论（可以合并 / 建议修改 / 必须返工）。
+
+    代码：
+    {{code}}
+
+- name: engineering/commit-message/v1
+  description: "生成规范 commit message（type(scope): subject 格式）"
+  arguments:
+    - name: diff
+      description: 代码变更 diff 或变更描述
+      required: true
+  template: |
+    请根据以下变更生成一条 commit message，格式：
+    type(scope): subject（不超过 50 字符），type 从
+    feat/fix/docs/style/refactor/test/chore 中选择；
+    之后空一行给出不超过 3 条要点说明（每行以 - 开头）。
+
+    变更：
+    {{diff}}
+
+- name: engineering/bug-report/v1
+  description: 把零散描述结构化为 bug 报告（复现/预期/实际/环境）
+  arguments:
+    - name: description
+      description: 问题零散描述
+      required: true
+  template: |
+    请把以下问题描述结构化为标准 bug 报告，缺失信息以「待补充」标注：
+    ## 现象 / ## 复现步骤（编号列表）/ ## 预期行为 / ## 实际行为 /
+    ## 环境 / ## 初步定位（如有）。
+
+    描述：
+    {{description}}

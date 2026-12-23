@@ -1,0 +1,67 @@
+# ===== Python =====
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# 构建产物
+build/
+dist/
+wheels/
+*.egg-info/
+*.egg
+.eggs/
+pip-wheel-metadata/
+site/
+
+# 虚拟环境
+.venv/
+venv/
+env/
+ENV/
+
+# 测试与质量工具缓存
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.pytype/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+*.cover
+.tox/
+.nox/
+hypothesis/
+
+# 打包/工具
+.pdm-python
+
+# ===== 密钥与本地配置（绝不入库） =====
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+secrets.*
+配置文件*.txt
+
+# ===== IDE / 编辑器 =====
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.vs/
+
+# ===== 系统 =====
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ===== 运行时产物 =====
+*.log
+*.tmp
+*.bak
+/tmp/

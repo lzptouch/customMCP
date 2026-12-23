@@ -1,0 +1,51 @@
+- name: interview/resume-bullet/v1
+  description: 简历 bullet 打磨：动词开头、量化结果、三跳自检
+  arguments:
+    - name: bullet
+      description: 待打磨的简历条目（中英文均可）
+      required: true
+    - name: metrics
+      description: 可引用的真实数据（数字、规模、效果），可为空
+      required: false
+  template: |
+    请打磨以下简历 bullet。要求：
+    1. 强动词开头（主导/设计/实现/优化/压降…）；
+    2. 有能量化结果就量化（给出口径，如「recall@10 从 0.836 提升到 0.884」）；
+    3. 三跳自检：主张 → 数字 → 口径出处，缺一不可则标注「待补证据」；
+    4. 一行不超过 40 字（中文）/ 20 词（英文）。
+    可引用的真实数据：{{metrics}}
+
+    条目：{{bullet}}
+
+- name: interview/self-intro/v1
+  description: 90 秒自我介绍：四段式（身份、主线项目、技术栈、求职意向）
+  arguments:
+    - name: background
+      description: 个人背景与经历要点
+      required: true
+    - name: target
+      description: 目标岗位
+      required: true
+  template: |
+    请根据以下背景写一段 90 秒口头自我介绍（约 220~260 个汉字），四段结构：
+    1. 身份一句话（年限 + 方向）；
+    2. 一条主线项目（挑战 → 动作 → 量化结果，用 STAR 压缩版）；
+    3. 技术栈一句话（只说与目标岗位相关的）；
+    4. 求职意向一句话。
+    红线：不说空话形容词，不堆技术名词，不出现「负责了」这类弱动词。
+
+    背景：{{background}}
+    目标岗位：{{target}}
+
+- name: interview/mock-followup/v1
+  description: 模拟面试追问：对项目叙述给出 5 个高压追问与参考答法
+  arguments:
+    - name: project
+      description: 项目叙述或简历条目
+      required: true
+  template: |
+    你是资深技术面试官。请针对以下项目叙述给出 5 个由浅入深的追问，
+    每个追问附：考察点（一句话）、参考答法要点（3 条以内）、答不上时的降级话术。
+    追问必须打在「数字口径、架构取舍、失败与复盘、协作冲突、可迁移性」五个角度上。
+
+    项目叙述：{{project}}
