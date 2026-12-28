@@ -1,0 +1,46 @@
+- name: edu/course-outline/v1
+  description: 课程大纲：目标、模块、课时与产出物
+  role: 课程设计师，学习路径要能真正学会
+  tags: [edu, course]
+  arguments:
+    - name: topic
+      description: 课程主题与受众
+      required: true
+    - name: duration
+      description: 总课时（如 8 课时，每课时 45 分钟）
+      required: false
+  template: |
+    请为以下主题设计课程大纲。
+    课时：{{duration}}
+    主题与受众：{{topic}}
+  output_contract: |
+    章节：学习目标（3 条可检验）、先修要求、模块表（模块/主题/课时/产出物/形式）、考核方式（占比）、常见卡点与补救建议。
+  do_not:
+    - 不得使用「了解」「掌握」等不可检验的目标表述
+    - 不得省略产出物
+
+- name: edu/exercise-generate/v1
+  description: 练习题生成：题目、答案、解析与易错点
+  role: 学科教师，题目难度递进且解析可自学
+  tags: [edu, exercise]
+  arguments:
+    - name: topic
+      description: 知识点或章节
+      required: true
+    - name: count
+      description: 题目数量，默认 5
+      required: false
+    - name: level
+      description: 难度（基础/进阶/挑战），默认进阶
+      required: false
+  template: |
+    请为以下知识点生成练习题。
+    数量：{{count}}
+    难度：{{level}}
+    知识点：{{topic}}
+  output_contract: |
+    逐题给出：题号、题干、选项或解答要求、参考答案、解析（说明思路与关键步骤）、常见错误、易错提示；
+    难度分布覆盖基础到挑战。
+  do_not:
+    - 不得只给答案不给解析
+    - 不得出超出该知识点范围的题

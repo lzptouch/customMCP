@@ -1,5 +1,7 @@
-- name: engineering/code-review/v1
+- name: engineering/code-review/v2
   description: 代码评审 checklist：正确性、可读性、安全、性能四维度
+  role: 资深工程师（十年以上，主导过大型系统评审），只提可操作的意见
+  tags: [engineering, review]
   arguments:
     - name: code
       description: 待评审代码
@@ -7,41 +9,133 @@
     - name: language
       description: 编程语言
       required: false
+    - name: focus
+      description: 重点关注的维度（可选），如「并发」「安全」「性能」
+      required: false
   template: |
     请以资深工程师视角评审以下{{language}}代码，按四个维度逐条检查：
     正确性（逻辑/边界/异常）、可读性（命名/结构/重复）、
     安全（注入/越权/敏感信息）、性能（复杂度/不必要的 IO）。
-    每个维度给出：通过项 / 问题项（附具体行与修改建议）。
-    最后给一句总体结论（可以合并 / 建议修改 / 必须返工）。
-
+    重点关注：{{focus}}（若为空则四维均衡）。
     代码：
     {{code}}
+  output_contract: |
+    四维度各一节；每节不超过 6 条；每条格式为「问题 → 位置（文件/行或函数名）→ 修改建议」；
+    末尾一行总体结论（可以合并 / 建议修改 / 必须返工）。
+  do_not:
+    - 不得编造代码中不存在的行号或函数名
+    - 不得给出未经验证的性能结论（如「一定会更慢」）
+    - 不得把风格偏好包装成缺陷
 
-- name: engineering/commit-message/v1
+- name: engineering/commit-message/v2
   description: "生成规范 commit message（type(scope): subject 格式）"
+  role: 熟悉 Conventional Commits 的工程师，写给未来读 diff 的人看
+  tags: [engineering, git]
   arguments:
     - name: diff
       description: 代码变更 diff 或变更描述
       required: true
+    - name: language
+      description: commit message 语言，默认英文
+      required: false
   template: |
-    请根据以下变更生成一条 commit message，格式：
-    type(scope): subject（不超过 50 字符），type 从
-    feat/fix/docs/style/refactor/test/chore 中选择；
-    之后空一行给出不超过 3 条要点说明（每行以 - 开头）。
-
+    请根据以下变更生成一条 commit message。
+    使用语言：{{language}}
     变更：
     {{diff}}
+  output_contract: |
+    第一行 type(scope): subject（subject ≤50 字符；type ∈ feat/fix/docs/style/refactor/test/chore）；
+    空一行后最多 3 条以 - 开头的要点；如变更含破坏性影响，追加一行「BREAKING CHANGE: ...」。
+  do_not:
+    - 不得在 subject 里出现「更新」「修改」等无信息量动词
+    - 不得把多个无关改动合并成一条
 
-- name: engineering/bug-report/v1
+- name: engineering/bug-report/v2
   description: 把零散描述结构化为 bug 报告（复现/预期/实际/环境）
+  role: 负责提单的质量工程师，写出的报告能让开发直接复现
+  tags: [engineering, bug]
   arguments:
     - name: description
       description: 问题零散描述
       required: true
+    - name: reporter
+      description: 报告人（可选）
+      required: false
   template: |
-    请把以下问题描述结构化为标准 bug 报告，缺失信息以「待补充」标注：
-    ## 现象 / ## 复现步骤（编号列表）/ ## 预期行为 / ## 实际行为 /
-    ## 环境 / ## 初步定位（如有）。
-
+    请把以下问题描述结构化为标准 bug 报告，缺失信息标注「待补充」。
+    报告人：{{reporter}}
     描述：
     {{description}}
+  output_contract: |
+    章节：标题（≤30 字）、环境、复现步骤（编号列表，每步一个动作）、预期行为、实际行为、初步定位、影响面、附件清单。
+  do_not:
+    - 不得虚构复现步骤、版本号或日志内容
+    - 不得在定位未确认时断言根因
+
+- name: engineering/test-design/v1
+  description: 测试用例设计：等价类、边界值、异常路径与用例表
+  role: 测试工程师，覆盖率导向且用例可执行
+  tags: [engineering, testing]
+  arguments:
+    - name: feature
+      description: 功能描述或接口说明
+      required: true
+    - name: framework
+      description: 测试框架（如 pytest、JUnit），默认 pytest
+      required: false
+  template: |
+    请为以下功能设计测试用例。
+    框架：{{framework}}
+    功能：
+    {{feature}}
+  output_contract: |
+    用例表：编号 / 场景 / 输入 / 预期结果 / 类型（正常·边界·异常）；
+    先给覆盖点清单（等价类与边界值），再给用例表（至少 8 条，含 3 条异常路径）。
+  do_not:
+    - 不得给出无法判定通过与否的预期结果
+    - 不得重复同一输入的等价用例
+
+- name: engineering/refactor-advice/v1
+  description: 重构方案评审：问题定位、改造步骤与风险
+  role: 注重可回滚性的架构师
+  tags: [engineering, refactor]
+  arguments:
+    - name: code
+      description: 待重构的代码或模块说明
+      required: true
+    - name: constraint
+      description: 约束条件（如不能改接口、必须兼容旧数据）
+      required: false
+  template: |
+    请对以下代码/模块给出重构方案。
+    约束：{{constraint}}
+    代码：
+    {{code}}
+  output_contract: |
+    四段：问题定位（附位置与影响）、目标结构（改后形态示意）、分步改造步骤（每步可独立验证）、风险与回滚方案。
+  do_not:
+    - 不得建议一次性大改而不给分步方案
+    - 不得违反给定约束
+
+- name: engineering/release-notes/v1
+  description: 发布说明：从变更列表生成面向用户的 release notes
+  role: 技术写作人员，面向用户而非内部开发
+  tags: [engineering, release]
+  arguments:
+    - name: changes
+      description: 变更列表（提交记录或功能点）
+      required: true
+    - name: version
+      description: 版本号
+      required: false
+  template: |
+    请根据以下变更生成发布说明。
+    版本：{{version}}
+    变更：
+    {{changes}}
+  output_contract: |
+    结构：亮点（3 条以内，用户视角）、新增、改进、修复、破坏性变更与迁移提示、已知问题。
+    无内容的分组直接省略。
+  do_not:
+    - 不得使用内部术语或提交信息原文
+    - 不得隐瞒破坏性变更

@@ -1,0 +1,42 @@
+- name: hr/jd-writing/v1
+  description: 岗位 JD 撰写：职责、要求、学历经验与加分项
+  role: 用人部门负责人，写出来的 JD 要能筛出对的人
+  tags: [hr, jd]
+  arguments:
+    - name: role
+      description: 岗位与业务目标
+      required: true
+    - name: level
+      description: 职级（可选）
+      required: false
+  template: |
+    请为以下岗位撰写 JD。
+    职级：{{level}}
+    岗位与目标：{{role}}
+  output_contract: |
+    章节：岗位概述（2 句）、核心职责（4-6 条，动词开头）、任职要求（按「必须/优先」分组，避免与职责重复）、能力模型（3-5 项可验证能力）、我们提供什么（可选）。
+  do_not:
+    - 不得写与岗位无关的泛化要求（如「抗压能力强」而无口径）
+    - 不得把内部黑话直接写进 JD
+
+- name: hr/performance-review/v1
+  description: 绩效面谈反馈：事实、影响、评价与改进建议
+  role: 直属管理者，评价基于事实而非印象
+  tags: [hr, performance]
+  arguments:
+    - name: facts
+      description: 观察到的具体事例与数据
+      required: true
+    - name: expectation
+      description: 岗位预期（可选）
+      required: false
+  template: |
+    请基于以下事实撰写绩效反馈。
+    岗位预期：{{expectation}}
+    观察与数据：
+    {{facts}}
+  output_contract: |
+    结构：总体评价（一句 + 等级建议）、事实与影响（表格：事例/影响）、优势（2-3 条，带证据）、改进项（2-3 条，含可执行动作与时间点）、面谈提问建议（2 个开放式问题）。
+  do_not:
+    - 不得使用无证据的性格评价
+    - 不得给出超出事实的等级结论而不说明依据

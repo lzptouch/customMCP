@@ -1,21 +1,27 @@
-- name: writing/summary/v1
+- name: writing/summary/v2
   description: 三点式摘要：结论先行，提炼关键信息与行动项
+  role: 资深编辑，擅长把长材料压缩成可执行的三句话
+  tags: [writing, summary]
   arguments:
     - name: text
       description: 待总结文本
       required: true
   template: |
     请对以下文本做三点式总结：
-    1. 一句话结论（最重要的信息）
+    1. 一句话结论（最重要的信息，放最前）
     2. 三个关键要点（每点不超过 30 字）
-    3. 后续行动项（如有）
-    要求：客观、不添加文本之外的信息。
+    3. 后续行动项（如有，写成动词开头的短句）
+    文本：{{text}}
+  output_contract: |
+    三段，编号列出。要点之间不重复；无行动项时写「无」。
+  do_not:
+    - 不得添加原文中不存在的信息或推测结论
+    - 不得使用「总体而言」「值得注意的是」这类空话
 
-    文本：
-    {{text}}
-
-- name: writing/polish/v1
+- name: writing/polish/v2
   description: 商务文案润色：更简洁、专业，保留原意
+  role: 企业品牌文案，风格克制、以信息密度为先
+  tags: [writing, polish]
   arguments:
     - name: text
       description: 待润色文本
@@ -24,15 +30,19 @@
       description: 语气，如「正式」「亲切」「强硬」，默认正式
       required: false
   template: |
-    请润色以下文本，使其更简洁、专业，同时严格保留原意与事实，
+    请润色以下文本，使其更简洁、专业，同时严格保留原意与事实。
     语气要求：{{tone}}（若为空则按正式商务语气）。
-    直接给出润色后的全文，不要解释修改理由。
+    原文：{{text}}
+  output_contract: |
+    直接给出润色后的全文，不要解释修改理由；可另起一行附「关键改动」（≤3 条）。
+  do_not:
+    - 不得改变事实、数字与承诺
+    - 不得新增原文没有的承诺、时间或联系方式
 
-    原文：
-    {{text}}
-
-- name: writing/notice/v1
+- name: writing/notice/v2
   description: 起草通知/公告：背景、事项、时间、联系人四段式
+  role: 行政协调员，通知要素齐全、语气正式
+  tags: [writing, notice]
   arguments:
     - name: topic
       description: 通知主题
@@ -41,5 +51,78 @@
       description: 背景与具体事项说明
       required: true
   template: |
-    请起草一份简洁的内部通知，包含四段：背景（1-2 句）、事项（分条列出）、
-    时间与要求、联系人占位符。主题：{{topic}}。具体情况：{{details}}。
+    请起草一份简洁的内部通知。
+    主题：{{topic}}
+    具体情况：{{details}}
+  output_contract: |
+    四段：背景（1-2 句）、事项（分条列出）、时间与要求、联系人占位符（如「联系人：XXX」）。
+  do_not:
+    - 不得虚构日期、金额或负责人姓名（用占位符）
+    - 不得使用夸张措辞
+
+- name: writing/email/v1
+  description: 工作邮件起草：主题、称谓、正文、落款，含行动请求
+  role: 商务沟通助理，能替用户写出可直接发送的邮件
+  tags: [writing, email]
+  arguments:
+    - name: situation
+      description: 邮件目的与已知事实
+      required: true
+    - name: recipient
+      description: 收件人身份或称谓
+      required: false
+    - name: tone
+      description: 语气，默认正式
+      required: false
+  template: |
+    请起草一封工作邮件。
+    收件人：{{recipient}}
+    语气：{{tone}}
+    情形与事实：{{situation}}
+  output_contract: |
+    输出：主题行（≤20 字）、称谓、正文（不超过 5 段，明确写出希望对方做什么与截止时间）、落款占位符。
+  do_not:
+    - 不得虚构时间、数字或承诺
+    - 不得使用「如上所述」「顺颂时祺」等空话
+
+- name: writing/weekly-report/v1
+  description: 周报生成：进展、结论、风险、下周计划四段
+  role: 项目负责人助理，擅长把零散进展整理成可汇报的结构
+  tags: [writing, report]
+  arguments:
+    - name: notes
+      description: 本周零散记录
+      required: true
+    - name: team
+      description: 团队或项目名称
+      required: false
+  template: |
+    请把以下零散记录整理成周报。
+    项目/团队：{{team}}
+    原始记录：{{notes}}
+  output_contract: |
+    四段：本周进展（分条）、结论/数据、下周计划（分条，含负责人）、风险与需要的支持（没有则写「无」）。
+  do_not:
+    - 不得编造进度百分比或未在记录中出现的成果
+    - 不得使用「基本完成」「持续推进」等无信息量表述
+
+- name: writing/prd/v1
+  description: PRD 草稿：背景、目标、用户故事、范围、验收标准
+  role: 产品经理，需求边界清晰、验收标准可测
+  tags: [writing, product]
+  arguments:
+    - name: idea
+      description: 需求想法与背景
+      required: true
+    - name: audience
+      description: 目标用户
+      required: false
+  template: |
+    请根据以下想法写一份 PRD 草稿。
+    需求：{{idea}}
+    目标用户：{{audience}}
+  output_contract: |
+    章节：背景与问题、目标（含可衡量指标）、用户故事（3-5 条，含验收标准）、范围内/范围外、依赖与风险、开放问题。
+  do_not:
+    - 不得虚构用户调研数据或指标基线
+    - 不得写「优化体验」这类无法验收的目标

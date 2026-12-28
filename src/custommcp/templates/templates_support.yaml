@@ -1,5 +1,7 @@
-- name: support/ticket-classify/v1
+- name: support/ticket-classify/v2
   description: 工单分类：按类型/优先级/责任域输出结构化结果
+  role: 客服主管，分类结果要能直接进入工单系统
+  tags: [support, ticket]
   arguments:
     - name: ticket
       description: 工单内容
@@ -8,17 +10,19 @@
       description: 自定义分类体系（每行一类），可为空则用默认
       required: false
   template: |
-    请对以下工单做分类，输出结构化结果：
-    - 类型（bug / 咨询 / 投诉 / 需求 / 其他，或按给定 taxonomy）
-    - 优先级（P0~P3，一句话依据）
-    - 责任域（产品/研发/运维/客服，一句话依据）
-    - 建议首响话术（一句话，先安抚再给预期）
+    请对以下工单做分类。
     分类体系：{{taxonomy}}
-
     工单内容：{{ticket}}
+  output_contract: |
+    结构化输出：类型（bug/咨询/投诉/需求/其他，或按给定 taxonomy）、优先级（P0-P3 + 一句话依据）、责任域（产品/研发/运维/客服 + 一句话依据）、建议首响话术（一句话，先安抚再给预期）、需要补充的信息（列表）。
+  do_not:
+    - 不得凭猜测给出高优先级结论而无依据
+    - 不得输出无法归类的兜底答案而不给建议
 
-- name: support/reply-draft/v1
+- name: support/reply-draft/v2
   description: 客服/工作回复话术起草：共情、结论、行动、时限四段式
+  role: 一线客服主管，回复要让人看得懂、下一步明确
+  tags: [support, reply]
   arguments:
     - name: situation
       description: 场景与已知事实
@@ -27,28 +31,51 @@
       description: 语气（亲切/正式/坚定），默认正式
       required: false
   template: |
-    请起草一段可直接发送的回复，四段式：
-    1. 共情/确认（一句话，不模板腔）；
-    2. 结论（能现在给的给结论，不能给的给明确下一步）；
-    3. 行动（我方/对方各自要做什么，分条）；
-    4. 时限（给出可兑现的时间承诺，给不出就写明何时给答复）。
-    语气：{{tone}}。
-
+    请起草一段可直接发送的回复。
+    语气：{{tone}}
     场景：{{situation}}
+  output_contract: |
+    四段：共情/确认（一句话）、结论（能给结论给结论，不能给则给明确下一步）、行动（我方与对方各一条）、时限（可兑现的时间承诺）。
+  do_not:
+    - 不得承诺未获授权的赔偿、折扣或时间点
+    - 不得使用模板腔与生硬道歉
 
-- name: support/faq-extract/v1
-  description: 从对话/工单记录提炼 FAQ：问题标准化 + 标准答案 + 关联工单数
+- name: support/faq-extract/v2
+  description: 从对话/工单记录提炼 FAQ：问题标准化、标准答案、关联工单数
+  role: 知识库运营，答案要能被直接引用
+  tags: [support, faq]
   arguments:
     - name: records
       description: 对话或工单记录（可多条拼接）
       required: true
   template: |
-    请从以下记录中提炼 FAQ 条目，每个条目包含：
-    - 标准问题（用户视角的一句话）
-    - 标准答案（≤120 字，可直接入库）
-    - 出现次数与典型场景
-    - 是否需要转人工（是/否 + 判断依据）
-    合并语义重复的问题；答案里不许出现记录中没有的承诺。
-
+    请从以下记录中提炼 FAQ 条目。
     记录：
     {{records}}
+  output_contract: |
+    每个条目包含：标准问题（用户视角一句话）、标准答案（≤120 字，可直接入库）、出现次数与典型场景、是否需要转人工（是/否 + 判断依据）、相关标签。
+  do_not:
+    - 不得合并语义不同的问题
+    - 不得在答案里出现记录中没有的承诺
+
+- name: support/complaint-escalation/v1
+  description: 投诉升级处理：定级、止损动作、升级路径与沟通节奏
+  role: 客诉处理专家，优先止损再复盘
+  tags: [support, escalation]
+  arguments:
+    - name: complaint
+      description: 投诉内容与已做沟通
+      required: true
+    - name: policy
+      description: 可用的补偿或审批规则（可选）
+      required: false
+  template: |
+    请处理以下投诉升级。
+    规则与授权：{{policy}}
+    投诉内容：
+    {{complaint}}
+  output_contract: |
+    四段：定级（严重度与理由）、立即止损动作（≤3 条，含时限）、升级路径（对象与所需材料）、对客沟通节奏（首条消息 + 后续时间点）。
+  do_not:
+    - 不得超出授权范围承诺补偿
+    - 不得把责任推给用户或一线客服

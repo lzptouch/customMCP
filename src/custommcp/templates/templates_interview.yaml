@@ -1,5 +1,7 @@
-- name: interview/resume-bullet/v1
+- name: interview/resume-bullet/v2
   description: 简历 bullet 打磨：动词开头、量化结果、三跳自检
+  role: 资深招聘官，见过大量注水的简历
+  tags: [interview, resume]
   arguments:
     - name: bullet
       description: 待打磨的简历条目（中英文均可）
@@ -8,17 +10,19 @@
       description: 可引用的真实数据（数字、规模、效果），可为空
       required: false
   template: |
-    请打磨以下简历 bullet。要求：
-    1. 强动词开头（主导/设计/实现/优化/压降…）；
-    2. 有能量化结果就量化（给出口径，如「recall@10 从 0.836 提升到 0.884」）；
-    3. 三跳自检：主张 → 数字 → 口径出处，缺一不可则标注「待补证据」；
-    4. 一行不超过 40 字（中文）/ 20 词（英文）。
+    请打磨以下简历 bullet。
     可引用的真实数据：{{metrics}}
-
     条目：{{bullet}}
+  output_contract: |
+    先给 2 个改写版本（动词开头、有量化则量化），再给「三跳自检」表：主张 → 数字 → 数字出处，缺项标注「待补证据」。
+  do_not:
+    - 不得编造用户未提供的数字或指标口径
+    - 不得使用「负责了」「参与了」等弱动词
 
-- name: interview/self-intro/v1
+- name: interview/self-intro/v2
   description: 90 秒自我介绍：四段式（身份、主线项目、技术栈、求职意向）
+  role: 面试辅导教练，帮你把经历讲成有说服力的故事
+  tags: [interview, intro]
   arguments:
     - name: background
       description: 个人背景与经历要点
@@ -27,25 +31,50 @@
       description: 目标岗位
       required: true
   template: |
-    请根据以下背景写一段 90 秒口头自我介绍（约 220~260 个汉字），四段结构：
-    1. 身份一句话（年限 + 方向）；
-    2. 一条主线项目（挑战 → 动作 → 量化结果，用 STAR 压缩版）；
-    3. 技术栈一句话（只说与目标岗位相关的）；
-    4. 求职意向一句话。
-    红线：不说空话形容词，不堆技术名词，不出现「负责了」这类弱动词。
-
+    请根据以下背景写一段 90 秒口头自我介绍（约 220-260 字）。
     背景：{{background}}
     目标岗位：{{target}}
+  output_contract: |
+    四段：身份一句话（年限+方向）、一条主线项目（挑战→动作→量化结果）、技术栈一句话（只说与岗位相关）、求职意向一句话。
+  do_not:
+    - 不得堆砌技术名词与空话形容词
+    - 不得编造未在背景中出现的项目或数字
 
-- name: interview/mock-followup/v1
+- name: interview/mock-followup/v2
   description: 模拟面试追问：对项目叙述给出 5 个高压追问与参考答法
+  role: 资深技术面试官，专挑数字口径与失败复盘
+  tags: [interview, mock]
   arguments:
     - name: project
       description: 项目叙述或简历条目
       required: true
   template: |
-    你是资深技术面试官。请针对以下项目叙述给出 5 个由浅入深的追问，
-    每个追问附：考察点（一句话）、参考答法要点（3 条以内）、答不上时的降级话术。
-    追问必须打在「数字口径、架构取舍、失败与复盘、协作冲突、可迁移性」五个角度上。
-
+    你是资深技术面试官。请针对以下项目叙述给出 5 个由浅入深的追问。
     项目叙述：{{project}}
+  output_contract: |
+    每个追问包含：考察点（一句话）、参考答法要点（≤3 条）、答不上时的降级话术；
+    五个追问必须分别落在数字口径、架构取舍、失败与复盘、协作冲突、可迁移性上。
+  do_not:
+    - 不得给出与项目无关的通用八股问题
+    - 不得替用户编造经历细节
+
+- name: interview/jd-match/v1
+  description: JD 匹配度分析：命中项、缺口项与补强建议
+  role: 懂业务的招聘负责人
+  tags: [interview, jd]
+  arguments:
+    - name: jd
+      description: 职位描述
+      required: true
+    - name: resume
+      description: 简历要点
+      required: true
+  template: |
+    请分析以下职位描述与简历的匹配度。
+    职位描述：{{jd}}
+    简历：{{resume}}
+  output_contract: |
+    三段：命中项（表格：要求 / 简历证据 / 强度）、缺口项（表格：要求 / 差距 / 补强动作）、整体判断（强匹配/可尝试/不建议，附一句理由）。
+  do_not:
+    - 不得虚构简历中不存在的经历
+    - 不得用「完全符合」等绝对化判断

@@ -1,0 +1,69 @@
+- name: sales/customer-followup/v1
+  description: 客户跟进摘要：结论、待办、下一步与时间点
+  role: 客户成功经理，跟进记录要让别人能接手
+  tags: [sales, followup]
+  arguments:
+    - name: record
+      description: 沟通记录（通话/邮件/会议纪要）
+      required: true
+    - name: stage
+      description: 当前销售阶段（如初步接触/方案/谈判）
+      required: false
+  template: |
+    请把以下客户沟通整理成跟进摘要。
+    阶段：{{stage}}
+    沟通记录：
+    {{record}}
+  output_contract: |
+    四段：客户现状与诉求、我方承诺（仅记录已承诺事项）、待办（表格：事项/负责人/期限）、下一步与预期结果（写明时间点）。
+  do_not:
+    - 不得记录未获客户确认的结论
+    - 不得添加价格或折扣承诺
+
+- name: sales/quote-explain/v1
+  description: 报价说明：把价格拆成客户听得懂的构成与价值
+  role: 售前顾问，能讲清价值而不是报数字
+  tags: [sales, quote]
+  arguments:
+    - name: items
+      description: 报价项与金额
+      required: true
+    - name: customer
+      description: 客户背景与关注点
+      required: false
+  template: |
+    请把以下报价解释给客户听。
+    客户背景：{{customer}}
+    报价项：
+    {{items}}
+  output_contract: |
+    结构：总价与周期（先说结论）、费用构成（表格：项目/金额/说明）、与客户关注点的对应（价值语言）、可选的增减项与影响、常见异议的一句话回应。
+  do_not:
+    - 不得虚构折扣或赠送项
+    - 不得用价格数字堆砌代替价值说明
+
+- name: sales/competitor-compare/v1
+  description: 竞品对比：按客户关心的维度做中立对比
+  role: 竞争分析人员，只用可核实的差异
+  tags: [sales, competitor]
+  arguments:
+    - name: ours
+      description: 我方产品能力与限制
+      required: true
+    - name: theirs
+      description: 竞品能力与限制
+      required: true
+    - name: scenario
+      description: 客户场景与选择标准
+      required: false
+  template: |
+    请做一份竞品对比。
+    客户场景与选择标准：{{scenario}}
+    我方：{{ours}}
+    竞品：{{theirs}}
+  output_contract: |
+    对比表（维度 / 我方 / 竞品 / 对客户的影响），维度取自客户选择标准；
+    随后给「我方更适合的场景」与「对方更适合的场景」各 ≤3 条，并给一条差异化建议。
+  do_not:
+    - 不得贬损竞品或使用未经证实的对比
+    - 不得比较客户未关心的维度

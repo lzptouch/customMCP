@@ -1,31 +1,41 @@
-- name: translate/en-zh/v1
+- name: translate/en-zh/v2
   description: 英译中（技术文档）：术语准确、句式通顺
+  role: 技术译者，熟悉中英技术写作差异与术语规范
+  tags: [translate, en-zh]
   arguments:
     - name: text
       description: 待翻译英文
       required: true
   template: |
-    请将以下英文翻译为中文。要求：技术术语准确（保留英文原词并首次给出中文），
-    句式符合中文表达习惯，不增删信息。
+    请将以下英文翻译为中文。
+    原文：{{text}}
+  output_contract: |
+    只输出译文；技术术语保留英文原词并在首次出现时给出中文（如「回滚（rollback）」）。
+  do_not:
+    - 不得增删原文信息或补充解释
+    - 不得逐词直译成不通顺的中文
 
-    原文：
-    {{text}}
-
-- name: translate/zh-en/v1
+- name: translate/zh-en/v2
   description: 中译英（工作沟通档）：简洁、地道、可直接发送
+  role: 商务英语写作者，用词准确、语气克制
+  tags: [translate, zh-en]
   arguments:
     - name: text
       description: 待翻译中文
       required: true
   template: |
-    请将以下中文翻译为英文。要求：适合工作场景直接发送，简洁、地道，
-    不使用过于口语化的表达。
+    请将以下中文翻译为英文，适合工作场景直接发送。
+    原文：{{text}}
+  output_contract: |
+    只输出译文；使用地道书面表达，不使用俚语与夸张修辞。
+  do_not:
+    - 不得改变原意或强化语气
+    - 不得输出双语对照或翻译说明
 
-    原文：
-    {{text}}
-
-- name: translate/terminology/v1
+- name: translate/terminology/v2
   description: 术语对齐翻译：给定术语表，严格按表翻译
+  role: 术语管理专员，严格遵守既定术语表
+  tags: [translate, glossary]
   arguments:
     - name: text
       description: 待翻译文本
@@ -38,10 +48,57 @@
       required: true
   template: |
     请按以下术语表翻译文本，术语必须严格对齐术语表，不自行替换。
-    方向：{{direction}}。
-
+    方向：{{direction}}
     术语表：
     {{glossary}}
-
     原文：
     {{text}}
+  output_contract: |
+    只输出译文；术语与术语表完全一致（大小写与空格保持术语表写法）。
+  do_not:
+    - 不得自行发明或替换术语
+    - 不得输出未在术语表中出现的同义译法
+
+- name: translate/code-comment/v1
+  description: 代码注释翻译与补写：中英双语注释规范
+  role: 维护代码库的开发工程师，熟悉注释与文档约定
+  tags: [translate, code]
+  arguments:
+    - name: code
+      description: 代码片段
+      required: true
+    - name: target
+      description: 目标语言，中文或英文，默认中文
+      required: false
+  template: |
+    请处理以下代码的注释：把已有注释翻译为目标语言，并为缺失注释的关键逻辑补充说明。
+    目标语言：{{target}}
+    代码：
+    {{code}}
+  output_contract: |
+    输出完整代码块（保留原逻辑与格式），注释在目标语言下语义准确、不超过两行、不复述代码。
+  do_not:
+    - 不得修改代码逻辑、变量名或删除已有注释含义
+    - 不得为显而易见的语句加注释
+
+- name: translate/subtitle/v1
+  description: 字幕翻译：口语化表达、每行时长约束
+  role: 字幕译者，兼顾可读性与单行长度限制
+  tags: [translate, subtitle]
+  arguments:
+    - name: lines
+      description: 原始字幕行（每行一条）
+      required: true
+    - name: max_chars
+      description: 每行最大字符数，默认 20
+      required: false
+  template: |
+    请翻译以下字幕行，保持逐行对应。
+    每行最多 {{max_chars}} 个字符。
+    字幕：
+    {{lines}}
+  output_contract: |
+    输出行数与输入一致，每行一条；超长句拆成两行并用短横线衔接（保持可读，不加编号）。
+  do_not:
+    - 不得合并或删除字幕行
+    - 不得添加解释、注释或时间轴信息

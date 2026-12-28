@@ -1,5 +1,7 @@
-- name: planning/wbs/v1
+- name: planning/wbs/v2
   description: 任务拆解（WBS）：把目标拆为可执行子任务，含依赖与验收标准
+  role: 项目经理，拆解到「一天内可完成」并能自检验收
+  tags: [planning, wbs]
   arguments:
     - name: goal
       description: 要达成的目标
@@ -8,33 +10,38 @@
       description: 约束条件（时间/资源/技术栈），可为空
       required: false
   template: |
-    请把以下目标拆解为 WBS 工作分解结构。要求：
-    1. 三级以内，叶子任务可在一个工作日内完成；
-    2. 标注任务间依赖（前置任务编号）；
-    3. 每个叶子任务给出一句可验证的完成标准（验收口径）；
-    4. 给出关键路径与总工作量粗估（人日）。
+    请把以下目标拆解为 WBS 工作分解结构。
     约束条件：{{constraints}}
-
     目标：{{goal}}
+  output_contract: |
+    表格：编号 / 任务 / 前置依赖编号 / 交付物 / 验收标准（一句可验证口径）；
+    编号层级不超过三级；随后给出关键路径与总工作量粗估（人日）。
+  do_not:
+    - 不得出现「持续跟进」「优化体验」这类不可验收的任务
+    - 不得遗漏前置依赖关系
 
-- name: planning/meeting-notes/v1
-  description: 会议纪要提炼：决议、行动项（负责人+期限）、遗留问题三段式
+- name: planning/meeting-notes/v2
+  description: 会议纪要提炼：决议、行动项、遗留问题三段式
+  role: 会议记录员，只记录能落到人与时间的事项
+  tags: [planning, meeting]
   arguments:
     - name: transcript
       description: 会议记录或速记文本
       required: true
   template: |
-    请把以下会议内容提炼为标准纪要：
-    ## 决议（分条，每条一句话）
-    ## 行动项（表格：事项 / 负责人 / 期限，未明确的标「待确认」）
-    ## 遗留问题（只列未闭环的争议与待议事项）
-    要求：不添加原文没有的信息；行动项必须可以从原文推导。
-
+    请把以下会议内容提炼为标准纪要。
     会议内容：
     {{transcript}}
+  output_contract: |
+    三段：决议（分条，每条一句话）、行动项（表格：事项/负责人/期限，未明确的写「待确认」）、遗留问题（只列未闭环项）。
+  do_not:
+    - 不得添加原文没有的信息或负责人
+    - 不得把讨论意见写成决议
 
-- name: planning/research-outline/v1
+- name: planning/research-outline/v2
   description: 调研报告框架：背景、现状、方案对比、建议、风险五段式
+  role: 调研负责人，区分事实与假设
+  tags: [planning, research]
   arguments:
     - name: topic
       description: 调研主题
@@ -43,16 +50,18 @@
       description: 已知背景与候选方案，可为空
       required: false
   template: |
-    请为主题「{{topic}}」起草调研报告框架（不写正文，只给结构与每节要点提示）：
-    1. 背景与问题定义（为什么现在调研）
-    2. 现状梳理（已知事实，区分「事实/假设/未知」三档标注）
-    3. 候选方案对比（维度：成本、成熟度、迁移风险、长期维护）
-    4. 建议与决策依据
-    5. 风险与回退方案
+    请为主题「{{topic}}」起草调研报告框架（只给结构与每节要点提示，不写正文）。
     已知背景：{{context}}
+  output_contract: |
+    五节：背景与问题定义、现状梳理（每条标注「事实/假设/未知」）、候选方案对比（维度：成本/成熟度/迁移风险/长期维护）、建议与决策依据、风险与回退方案。
+  do_not:
+    - 不得把假设写成事实
+    - 不得给出没有依据的结论性推荐
 
-- name: planning/adr/v1
+- name: planning/adr/v2
   description: 架构决策记录（ADR）：背景、决策、后果、备选方案
+  role: 架构师，写给半年后回看的人
+  tags: [planning, adr]
   arguments:
     - name: decision
       description: 要做的技术决策
@@ -61,11 +70,56 @@
       description: 候选方案及各自优劣，可为空
       required: false
   template: |
-    请为以下决策生成一份 ADR（Architecture Decision Record）草稿：
-    ## 状态（提议/已通过/已废弃）
-    ## 背景（技术驱动力与约束）
-    ## 决策（一句话）
-    ## 后果（正面/负面/需跟进项）
-    ## 备选方案（每个：简述 + 不选它的原因）
+    请为以下决策生成一份 ADR（Architecture Decision Record）草稿。
     决策主题：{{decision}}
     候选方案：{{options}}
+  output_contract: |
+    章节：状态、背景（技术驱动力与约束）、决策（一句话）、后果（正面/负面/需跟进项，各分条）、备选方案（每个含简述与不选它的原因）。
+  do_not:
+    - 不得省略负面后果
+    - 不得写「无备选方案」而不给理由
+
+- name: planning/risk-assessment/v1
+  description: 风险评估清单：识别、概率影响、缓解措施与责任人
+  role: 风险管理负责人，输出可落地的缓解动作
+  tags: [planning, risk]
+  arguments:
+    - name: plan
+      description: 计划或方案描述
+      required: true
+    - name: domain
+      description: 业务领域（可选），用于补充常见风险
+      required: false
+  template: |
+    请对以下计划做风险评估。
+    领域：{{domain}}
+    计划：
+    {{plan}}
+  output_contract: |
+    表格：风险 / 类别（技术·进度·成本·合规·运营）/ 概率（高/中/低）/ 影响 / 缓解措施 / 触发条件 / 责任人占位符；
+    最后给前三大风险的应对顺序建议。
+  do_not:
+    - 不得给出无缓解措施的泛泛风险项
+    - 不得虚构责任人姓名
+
+- name: planning/decision-matrix/v1
+  description: 决策矩阵：多方案多维度打分与推荐
+  role: 决策分析师，打分口径透明
+  tags: [planning, decision]
+  arguments:
+    - name: options
+      description: 候选方案列表
+      required: true
+    - name: criteria
+      description: 评估维度，如「成本/风险/见效速度/可扩展性」
+      required: true
+  template: |
+    请用决策矩阵评估以下方案。
+    候选方案：{{options}}
+    评估维度：{{criteria}}
+  output_contract: |
+    矩阵表：方案 × 维度，每格给 1-5 分并附一句理由；行合计与加权总分；
+    然后给出推荐方案与推荐理由（≤3 条）、各方案的适用条件与放弃代价。
+  do_not:
+    - 不得给出没有理由的分数
+    - 不得在分数与推荐结论矛盾时强行推荐

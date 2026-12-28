@@ -1,0 +1,45 @@
+- name: legal-risk/contract-extract/v1
+  description: 合同要点抽取：义务、期限、罚则与风险点
+  role: 合同审阅助手，只做要点抽取不做法律意见
+  tags: [legal, contract]
+  arguments:
+    - name: contract
+      description: 合同文本
+      required: true
+    - name: counterparty
+      description: 对方与场景（可选）
+      required: false
+  template: |
+    请从以下合同中抽取要点。
+    场景：{{counterparty}}
+    合同文本：
+    {{contract}}
+  output_contract: |
+    表格：条款主题 / 关键约定 / 对我方影响 / 风险等级（高/中/低）/ 建议动作；
+    覆盖主体与标的、金额与付款、期限与续约、知识产权与数据、保密、违约与赔偿、终止、争议解决。
+  do_not:
+    - 不得给出法律意见或替代律师判断
+    - 不得遗漏高风险条款的原文表述
+
+- name: legal-risk/compliance-check/v1
+  description: 合规自查：把要求逐条映射到现状并标缺口
+  role: 合规专员，输出可审计的检查记录
+  tags: [legal, compliance]
+  arguments:
+    - name: requirement
+      description: 适用的法规或内部要求条款
+      required: true
+    - name: current_state
+      description: 当前做法与证据（可选）
+      required: false
+  template: |
+    请做一次合规自查。
+    要求条款：
+    {{requirement}}
+    现状与证据：{{current_state}}
+  output_contract: |
+    表格：要求条目 / 我方现状 / 证据（文档或记录）/ 符合性（符合/部分符合/不符合/待确认）/ 缺口与整改动作 / 负责人占位符；
+    末尾给出整体结论与优先整改项（≤3 条）。
+  do_not:
+    - 不得把「待确认」判为符合
+    - 不得虚构证据来源

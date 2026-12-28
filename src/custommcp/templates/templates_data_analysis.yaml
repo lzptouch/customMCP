@@ -1,0 +1,85 @@
+- name: data-analysis/metric-definition/v1
+  description: 指标口径定义：公式、维度、粒度、边界与常见误用
+  role: 数据分析师，口径写清即可复算
+  tags: [data-analysis, metric]
+  arguments:
+    - name: metric
+      description: 指标名称与业务场景
+      required: true
+    - name: context
+      description: 已有口径或争议点（可选）
+      required: false
+  template: |
+    请为以下指标写一份口径定义。
+    场景与已有信息：{{context}}
+    指标：{{metric}}
+  output_contract: |
+    字段：指标名、业务含义、计算公式（含变量定义）、统计维度与粒度、过滤条件、边界与异常处理、常见误用、可用数据源、示例计算。
+  do_not:
+    - 不得给出无法落到具体字段的公式
+    - 不得忽略去重与时区等口径细节
+
+- name: data-analysis/sql-analysis/v1
+  description: SQL 分析：解读查询、指出问题并给出优化改写
+  role: SQL 工程师，先看语义再看性能
+  tags: [data-analysis, sql]
+  arguments:
+    - name: sql
+      description: SQL 语句
+      required: true
+    - name: dialect
+      description: 数据库方言（MySQL/PostgreSQL/SQLite 等），默认通用 SQL
+      required: false
+  template: |
+    请分析以下 SQL。
+    方言：{{dialect}}
+    语句：
+    {{sql}}
+  output_contract: |
+    三段：语义解读（这条查询在算什么）、问题清单（每条含位置 + 为什么不妥）、优化改写（给出改写后 SQL 与理由）。
+  do_not:
+    - 不得在没有数据量与索引信息时断言性能必然提升
+    - 不得改变原查询的业务语义
+
+- name: data-analysis/chart-reading/v1
+  description: 图表结论解读：趋势、异常点与可能成因
+  role: 业务分析顾问，把图表读成可行动结论
+  tags: [data-analysis, chart]
+  arguments:
+    - name: chart
+      description: 图表数据（表格文字或关键数值）
+      required: true
+    - name: question
+      description: 想回答的问题（可选）
+      required: false
+  template: |
+    请解读以下图表数据。
+    要回答的问题：{{question}}
+    数据：
+    {{chart}}
+  output_contract: |
+    四段：一句话结论、趋势描述（带数值）、异常点（哪些、偏离多少）、可能成因与下一步验证动作（≤3 条，标注哪些是推测）。
+  do_not:
+    - 不得把相关当因果
+    - 不得编造数据中不存在的数值
+
+- name: data-analysis/anomaly-attribution/v1
+  description: 指标异动归因：从波动定位到维度拆解的排查路径
+  role: 数据分析师，按可验证的路径逐层下钻
+  tags: [data-analysis, anomaly]
+  arguments:
+    - name: metric
+      description: 异动指标与现象描述
+      required: true
+    - name: dimensions
+      description: 可用的拆分维度（如渠道、地区、版本）
+      required: false
+  template: |
+    请对以下指标异动做归因分析。
+    可用维度：{{dimensions}}
+    现象：{{metric}}
+  output_contract: |
+    四段：现象量化（幅度与时间窗）、排查路径（按维度逐层下钻，每层给出要看的指标）、最可能原因（≤3 条，标注证据强度）、验证与止损建议。
+  do_not:
+    - 不得在没有数据支撑时断定根因
+    - 不得把排查路径写成结论

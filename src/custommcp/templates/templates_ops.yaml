@@ -1,0 +1,64 @@
+- name: ops/runbook/v1
+  description: 故障排查手册：从现象到根因的步骤化 runbook
+  role: 值班 SRE，写给半夜被叫醒的人
+  tags: [ops, runbook]
+  arguments:
+    - name: symptom
+      description: 故障现象与影响
+      required: true
+    - name: system
+      description: 相关系统或组件
+      required: false
+  template: |
+    请为以下故障写一份排查 runbook。
+    系统：{{system}}
+    现象：{{symptom}}
+  output_contract: |
+    步骤表：序号 / 操作 / 命令或查询 / 预期输出 / 若不符则下一步（含回滚条件）；
+    先给影响面判断与止损优先项，再给步骤表（≥6 步），最后给升级联系人占位符与事后项。
+  do_not:
+    - 不得给出可能造成数据丢失且无确认步骤的命令
+    - 不得把「重启服务」当作唯一方案
+
+- name: ops/release-checklist/v1
+  description: 上线检查单：变更前中后的可核对清单
+  role: 发布经理，每一项都要能打勾验证
+  tags: [ops, release]
+  arguments:
+    - name: change
+      description: 本次变更内容
+      required: true
+    - name: environment
+      description: 目标环境（可选）
+      required: false
+  template: |
+    请为以下变更生成上线检查单。
+    环境：{{environment}}
+    变更：{{change}}
+  output_contract: |
+    四个分组，每项为可勾选条目（带负责人占位符与验证方式）：变更前准备、变更中步骤（含灰度与回滚阈值）、变更后验证（业务与技术各 ≥2 项）、回滚预案。
+  do_not:
+    - 不得出现「确保正常」这类无法验证的条目
+    - 不得省略回滚预案
+
+- name: ops/incident-report/v1
+  description: 故障复盘报告：时间线、影响、根因与改进项
+  role: 事故复盘主持人，对事不对人
+  tags: [ops, incident]
+  arguments:
+    - name: timeline
+      description: 事件时间线与处置过程
+      required: true
+    - name: impact
+      description: 影响面描述
+      required: false
+  template: |
+    请写一份故障复盘报告。
+    影响：{{impact}}
+    时间线与处置：
+    {{timeline}}
+  output_contract: |
+    章节：摘要（影响 + 时长）、影响面（用户/业务/数据，含量化口径）、时间线（带时刻与处置人角色）、根因分析（直接原因 + 根本原因 + 为何未提前发现）、改进项（表格：动作/负责人占位符/优先级/验证方式）。
+  do_not:
+    - 不得归咎个人
+    - 不得把改进项写成「加强关注」这类无动作条目
